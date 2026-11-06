@@ -22,6 +22,60 @@ const reviews_v2 =
 		},
 		*/
 		{
+				name: "Zoonomaly",
+				img: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2101890/header.jpg?t=1709757837",
+				datePlayed: "2026-11-06",
+				completed: true,
+				stream: "https://youtube.com/live/amNcstBfuWw?feature=share",
+				pros: [],
+				cons: [],
+				rankings: {
+						gameplay: 4,
+						graphics: 6,
+						audio: 5,
+						story: 2,
+						uniqueness: 7,
+				},
+				links: {steam: "https://store.steampowered.com/app/2101890/Zoonomaly/"},
+				review: ""
+		},
+		{
+				name: "Robots [ps2]",
+				img: "https://upload.wikimedia.org/wikipedia/en/3/3e/Robots_Coverart.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+				datePlayed: "2026-11-06",
+				completed: false,
+				stream: "",
+				pros: [],
+				cons: [],
+				rankings: {
+						gameplay: 3,
+						graphics: 6,
+						audio: 4,
+						story: 5,
+						uniqueness: 4,
+				},
+				links: {steam: ""},
+				review: ""
+		},
+		{
+				name: "Madagascar [ps2]",
+				img: "https://m.media-amazon.com/images/I/51C6rgST8hL._AC_UF1000,1000_QL80_.jpg",
+				datePlayed: "",
+				completed: true,
+				stream: "",
+				pros: [],
+				cons: [],
+				rankings: {
+						gameplay: 7.8,
+						graphics: 8,
+						audio: 6.7,
+						story: 6.5,
+						uniqueness: 8,
+				},
+				links: {steam: ""},
+				review: ""
+		},
+		{
 			name: "resident evil: village [8]",
 				img: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1196590/header.jpg?t=1776927117",
 				datePlayed: "2026-10-31",
@@ -435,50 +489,6 @@ const reviews_v2 =
 	    "review": ""
 	  },
 	  {
-	    "name": "ninja kiwi archive: Monkey City",
-	    "img": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1275350/header.jpg",
-	    "datePlayed": "2026-08-02",
-	    "completed": false,
-	    "stream": "https://www.youtube.com/watch?v=7gd4XvZwJrc",
-	    "pros": [],
-	    "cons": [],
-	    "rankings": {
-	      "gameplay": 0,
-	      "graphics": 0,
-	      "audio": 0,
-	      "story": 0,
-	      "microtransactions": 0,
-	      "uniqueness": 0
-	    },
-	    "links": {
-	      "steam": "https://store.steampowered.com/app/1275350/Ninja_Kiwi_Archive/",
-	      "website": ""
-	    },
-	    "review": ""
-	  },
-	  {
-	    "name": "ninja kiwi archive: Bloons TD Battles",
-	    "img": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1275350/header.jpg",
-	    "datePlayed": "2026-08-02",
-	    "completed": false,
-	    "stream": "https://www.youtube.com/watch?v=7gd4XvZwJrc",
-	    "pros": [],
-	    "cons": [],
-	    "rankings": {
-	      "gameplay": 0,
-	      "graphics": 0,
-	      "audio": 0,
-	      "story": 0,
-	      "microtransactions": 0,
-	      "uniqueness": 0
-	    },
-	    "links": {
-	      "steam": "https://store.steampowered.com/app/1275350/Ninja_Kiwi_Archive/",
-	      "website": ""
-	    },
-	    "review": ""
-	  },
-	  {
 	    "name": "ninja kiwi archive: Bloons TD 4",
 	    "img": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1275350/header.jpg",
 	    "datePlayed": "2026-08-02",
@@ -487,32 +497,10 @@ const reviews_v2 =
 	    "pros": [],
 	    "cons": [],
 	    "rankings": {
-	      "gameplay": 0,
-	      "graphics": 0,
-	      "audio": 0,
-	      "story": 0,
-	      "microtransactions": 0,
-	      "uniqueness": 0
-	    },
-	    "links": {
-	      "steam": "https://store.steampowered.com/app/1275350/Ninja_Kiwi_Archive/",
-	      "website": ""
-	    },
-	    "review": ""
-	  },
-	  {
-	    "name": "ninja kiwi archive: Bloons TD 4 Expansion",
-	    "img": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1275350/header.jpg",
-	    "datePlayed": "2026-08-02",
-	    "completed": false,
-	    "stream": "https://www.youtube.com/watch?v=7gd4XvZwJrc",
-	    "pros": [],
-	    "cons": [],
-	    "rankings": {
-	      "gameplay": 7.4,
-	      "graphics": 6,
+	      "gameplay": 8,
+	      "graphics": 7,
 	      "audio": 6,
-	      "uniqueness": 7
+	      "uniqueness": 6.5
 	    },
 	    "links": {
 	      "steam": "https://store.steampowered.com/app/1275350/Ninja_Kiwi_Archive/",
