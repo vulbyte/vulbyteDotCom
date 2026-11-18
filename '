@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title> vulbyte | links</title>
+	<script type='module' src='./client_management.js'></script>
+</head>
+
+<style>
+	.icon_container {
+		border: none;
+	}
+
+	.icon_container>* {
+		border: none;
+	}
+</style>
+
+<body>
+	<h1>links:</h1>
+	<div id='link_container'>
+		<h2 id="active_title" class='marquee' style="border-color:transparent;">active links</h2>
+		<div id='active_container'>
+			<style>
+				#active_container>*>div {
+					border: var(--border);
+					display: flex;
+					height: 4.3em;
+					margin: auto;
+					margin-top: 1em;
+					padding: 0.5em;
+					padding-top: 1em;
+					vertical-align: center;
+					width: 80%;
+					max-width: 30em;
+				}
+
+				#active_container>*>h2 {
+					border: none !important;
+				}
+
+				#active_container>a>div>h3 {
+					background-color: transparent;
+					font-size: 1.5em;
+					height: 100;
+					margin: auto;
+					text-align: center;
+					text-shadow: none;
+					vertical-align: center;
+					word-wrap: none;
+					word-break: keep-all;
+				}
+
+				#active_container>a>div>.icon_container {
+					aspect-ratio: 1/1;
+					margin: auto;
+					max-height: 80%;
+					/*max-width: 80%;*/
+				}
+
+				#active_container>a>div>.icon_container>img {
+					aspect-ratio: auto;
+					max-height: 100%;
+					max-width: 100%;
+				}
+			</style>
+		</div>
+
+<div class="youtube-stream-container">
+    <!-- Dynamic live stream iframe (falls back to channel stream or recent video) -->
+    <iframe 
+        src="https://www.youtube.com/embed/live_stream?channel=YOUR_CHANNEL_ID" 
+        width="560" 
+        height="315" 
+        frameborder="0" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+        allowfullscreen>
+    </iframe>
+    
+    <!-- Fallback link if nothing is playing or if preferred -->
+    <div class="stream-fallback-notice">
+        <p>If the player is offline, head over to watch directly on <a href="https://www.youtube.com/channel/YOUR_CHANNEL_ID" target="_blank">my YouTube Channel</a>.</p>
+    </div>
+</div>
+
+	</div>
+</body>
+</html>

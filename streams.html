@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>vulbyte | links</title>
+	<script type='module' src='./client_management.js'></script>
+
+	<style>
+		body {
+			margin: 0;
+			padding: 1rem;
+			background: #09090b;
+			color: #f4f4f5;
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+		}
+
+		.icon_container {
+			border: none;
+		}
+
+		.icon_container>* {
+			border: none;
+		}
+
+		/* Safe wrapper that sits cleanly below injected headers without hardcoded overlap */
+		.page-wrapper {
+			width: 100%;
+			max-width: 75rem;
+			margin: 2rem auto 0 auto;
+			display: flex;
+			justify-content: center;
+			padding: 0 1rem;
+			box-sizing: border-box;
+		}
+
+		.platform-links-grid {
+			/* Mobile first: 1 column stacked vertically */
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 0.75rem;
+			width: 100%;
+			max-width: 25rem;
+		}
+
+		/* Tablet / Medium screens (30rem = 480px) */
+		@media (min-width: 30rem) {
+			.platform-links-grid {
+				grid-template-columns: repeat(2, 1fr);
+				max-width: 45rem;
+			}
+		}
+
+		/* Desktop screens (64rem = 1024px, fits 4 side-by-side on 1920x1080) */
+		@media (min-width: 64rem) {
+			.platform-links-grid {
+				grid-template-columns: repeat(4, 1fr);
+				max-width: 75rem;
+			}
+		}
+
+		.platform-card {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			background: #18181b;
+			border: 0.0625rem solid #27272a;
+			border-radius: 0.5rem;
+			padding: 0.875rem 1rem;
+			text-decoration: none;
+			color: #f4f4f5;
+			font-weight: 500;
+			font-size: 0.875rem;
+			transition: all 0.2s ease;
+		}
+
+		.platform-card:hover {
+			border-color: var(--accent-color, #71717a);
+			background: #27272a;
+			transform: translateY(-0.125rem);
+		}
+
+		.platform-icon {
+			width: 1.25rem;
+			height: 1.25rem;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+		}
+
+		.platform-icon img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			border-radius: 0;
+			filter: invert(1);
+		}
+	</style>
+</head>
+
+<body>
+	<div class="page-wrapper">
+		<div id="stream-links-container" class="platform-links-grid"></div>
+	</div>
+
+	<script>
+		// 1. Array of platform objects
+		const streamingPlatforms = [
+			{
+				name: "YouTube",
+				url: "https://www.youtube.com/@vulbyte/live",
+				color: "#ff0000",
+				icon: "https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/youtube.svg"
+			},
+			{
+				name: "Twitch",
+				url: "https://www.twitch.tv/vulbyte",
+				color: "#9146ff",
+				icon: "https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/twitch.svg"
+			},
+			{
+				name: "Kick",
+				url: "https://kick.com/vulbyte",
+				color: "#53fc18",
+				icon: "https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/kick.svg"
+			},
+			{
+				name: "Picarto",
+				url: "https://picarto.com/vulbyte",
+				color: "#27b756",
+				icon: "https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/picartodottv.svg"
+			}
+		];
+
+		// 2. Fisher-Yates shuffle algorithm
+		function shuffleArray(array) {
+			let currentIndex = array.length, randomIndex;
+			while (currentIndex !== 0) {
+				randomIndex = Math.floor(Math.random() * currentIndex);
+				currentIndex--;
+				[array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+			}
+			return array;
+		}
+
+		// 3. Render shuffled array using <img> tags for icons
+		function renderPlatformLinks() {
+			const container = document.getElementById('stream-links-container');
+			if (!container) return;
+
+			const shuffled = shuffleArray([...streamingPlatforms]);
+
+			container.innerHTML = shuffled.map(platform => `
+				<a href="${platform.url}" 
+				   target="_blank" 
+				   rel="noopener noreferrer" 
+				   class="platform-card" 
+				   style="--accent-color: ${platform.color};">
+					<div class="platform-icon">
+						<img src="${platform.icon}" alt="${platform.name} logo">
+					</div>
+					<span>Watch on ${platform.name}</span>
+				</a>
+			`).join('');
+		}
+
+		renderPlatformLinks();
+	</script>
+</body>
+</html>
