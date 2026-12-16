@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content Warning Generator</title>
+  <script type="module" src="./client_management.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    #appContainer {
+      width: 90vw;
+      max-width: 100%;
+      margin: 0.75rem auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    header.toolbar {
+      width: 100%;
+      margin: 0;
+      padding: 0.45rem 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      row-gap: 0.5rem;
+      column-gap: 0.75rem;
+      border: 1px solid #8884;
+      font-size: 0.78rem;
+    }
+
+    .ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .val-readout {
+      display: inline-block;
+      min-width: 3.1rem;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl input[type="range"] {
+      width: 4.5rem;
+      margin: 0;
+      flex: 0 0 auto;
+      position: static;
+    }
+
+    .ctrl select {
+      font-size: 0.78rem;
+      padding: 0.12rem 0.3rem;
+      height: 1.55rem;
+      flex: 0 0 auto;
+      position: static;
+    }
+
+    .ctrl input[type="color"] {
+      width: 1.35rem;
+      height: 1.35rem;
+      padding: 0;
+      border: 1px solid #8886;
+      background: none;
+      cursor: pointer;
+      flex: 0 0 auto;
+      position: static;
+    }
+
+    .ctrl input[type="number"] {
+      width: 4.4rem;
+      font-size: 0.78rem;
+      padding: 0.1rem 0.25rem;
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 auto;
+      position: static;
+    }
+
+    .ctrl input[type="text"] {
+      width: 7.5rem;
+      font-size: 0.78rem;
+      padding: 0.1rem 0.25rem;
+      flex: 0 0 auto;
+      position: static;
+    }
+
+    header.toolbar button {
+      padding: 0.22rem 0.5rem;
+      font-size: 0.78rem;
+      line-height: 1.2;
+      cursor: pointer;
+      flex: 0 0 auto;
+      position: static;
+    }
+
+    @media (max-width: 850px) {
+      #appContainer {
+        width: 95vw;
+      }
+
+      header.toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 0.45rem;
+        gap: 0.5rem;
+      }
+
+      .ctrl {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .val-readout {
+        min-width: 2.8rem;
+      }
+
+      .ctrl input[type="range"],
+      .ctrl input[type="text"],
+      .ctrl input[type="number"] {
+        flex: 1 1 3.5rem;
+        width: auto;
+        min-width: 0;
+      }
+
+      .ctrl select {
+        flex: 0 0 auto;
+        width: auto;
+      }
+    }
+
+    #previewStage {
+      width: 100%;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #cwCanvas {
+      width: 100%;
+      height: auto;
+      max-height: calc(100vh - 8rem);
+      object-fit: contain;
+      border: 1px solid #8886;
+      cursor: pointer;
+      display: block;
+    }
+
+    #statusText {
+      margin-top: 0.35rem;
+      min-height: 1.15rem;
+      font-size: 0.8rem;
+      opacity: 0.8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EMBEDDED CONTENT WARNING DATA (square 1:1, wide 2:1, and tall 1:2 SVG test placeholders) -->
+  <script id="cw-data" type="application/json">
+  {
+    "emotional": [
+      {
+        "id": "self_harm",
+        "title": "Self-Harm",
+        "desc": "Self-injury themes or depictions",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%233b82f6'/><circle cx='50' cy='50' r='34' fill='%23ffffff'/><text x='50' y='58' font-size='26' text-anchor='middle' fill='%231e3a8a'>1:1</text></svg>",
+        "active": false
+      },
+      {
+        "id": "mental_health",
+        "title": "Mental Distress",
+        "desc": "Anxiety, panic, or trauma",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'><rect width='200' height='100' fill='%238b5cf6'/><rect x='12' y='12' width='176' height='76' rx='10' fill='%23ffffff'/><text x='100' y='59' font-size='28' text-anchor='middle' fill='%234c1d95'>WIDE 2:1</text></svg>",
+        "active": false
+      },
+      {
+        "id": "grief",
+        "title": "Grief & Loss",
+        "desc": "Death, mourning, or loss",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200'><rect width='100' height='200' fill='%2306b6d4'/><rect x='12' y='12' width='76' height='176' rx='10' fill='%23ffffff'/><text x='50' y='92' font-size='24' text-anchor='middle' fill='%23164e63'>TALL</text><text x='50' y='124' font-size='24' text-anchor='middle' fill='%23164e63'>1:2</text></svg>",
+        "active": false
+      },
+      {
+        "id": "abuse",
+        "title": "Abuse",
+        "desc": "Mistreatment or toxic dynamics",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ec4899'/><polygon points='50,12 88,86 12,86' fill='%23ffffff'/><text x='50' y='74' font-size='22' text-anchor='middle' fill='%23831843'>1:1</text></svg>",
+        "active": false
+      }
+    ],
+    "topics": [
+      {
+        "id": "violence",
+        "title": "Graphic Violence",
+        "desc": "Weapons, combat, or harm",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'><rect width='200' height='100' fill='%23f97316'/><circle cx='100' cy='50' r='42' fill='%23ffffff'/><text x='100' y='58' font-size='26' text-anchor='middle' fill='%237c2d12'>2:1</text></svg>",
+        "active": false
+      },
+      {
+        "id": "substance",
+        "title": "Substance Use",
+        "desc": "Alcohol, drugs, or addiction",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200'><rect width='100' height='200' fill='%2310b981'/><circle cx='50' cy='100' r='42' fill='%23ffffff'/><text x='50' y='108' font-size='24' text-anchor='middle' fill='%23064e3b'>1:2</text></svg>",
+        "active": false
+      },
+      {
+        "id": "crime",
+        "title": "Crime & Stalking",
+        "desc": "True crime or abduction",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23eab308'/><rect x='14' y='14' width='72' height='72' fill='%23ffffff'/><text x='50' y='58' font-size='24' text-anchor='middle' fill='%23713f12'>1:1</text></svg>",
+        "active": false
+      },
+      {
+        "id": "animal_harm",
+        "title": "Animal Harm",
+        "desc": "Animals in danger or injury",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'><rect width='200' height='100' fill='%2314b8a6'/><rect x='12' y='12' width='176' height='76' fill='%23ffffff'/><text x='100' y='59' font-size='28' text-anchor='middle' fill='%23134e4a'>2:1</text></svg>",
+        "active": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "gore",
+        "title": "Gore",
+        "desc": "Blood or visceral imagery",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ef4444'/><circle cx='50' cy='50' r='38' fill='%23ffffff'/><text x='50' y='58' font-size='24' text-anchor='middle' fill='%237f1d1d'>1:1</text></svg>",
+        "active": true
+      },
+      {
+        "id": "epilepsy",
+        "title": "Flashing Lights",
+        "desc": "Epilepsy: aggressive visual patterns",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200'><rect width='100' height='200' fill='%23f59e0b'/><polygon points='50,12 88,188 12,188' fill='%23ffffff'/><text x='50' y='136' font-size='24' text-anchor='middle' fill='%2378350f'>1:2</text></svg>",
+        "active": true
+      },
+      {
+        "id": "loud_audio",
+        "title": "Loud Noises",
+        "desc": "Jumpscares or peaking audio",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'><rect width='200' height='100' fill='%236366f1'/><rect x='14' y='14' width='172' height='72' fill='%23ffffff'/><text x='100' y='59' font-size='28' text-anchor='middle' fill='%23312e81'>2:1</text></svg>",
+        "active": false
+      },
+      {
+        "id": "body_horror",
+        "title": "Body Horror",
+        "desc": "Needles, surgery, or distortion",
+        "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23a855f7'/><circle cx='50' cy='50' r='36' fill='%23ffffff'/><text x='50' y='58' font-size='24' text-anchor='middle' fill='%23581c87'>1:1</text></svg>",
+        "active": false
+      }
+    ]
+  }
+  </script>
+
+  <!-- MASTER WIDTH CONTAINER -->
+  <div id="appContainer">
+    <header class="toolbar" id="cwToolbar">
+      <button id="btnPlay" type="button">▶ Play</button>
+      <button id="btnExport" type="button">⬇ Export</button>
+
+      <span class="ctrl">
+        <label for="inpAspect">Ratio</label>
+        <input id="inpAspect" type="range" min="0" max="12" step="1" value="3" />
+        <select id="selAspect" aria-label="Aspect Ratio"></select>
+      </span>
+
+      <span class="ctrl">
+        <label for="inpResX">X</label>
+        <input id="inpResX" type="number" min="16" max="7680" step="1" value="1280" />
+        <span>:</span>
+        <label for="inpResY">Y</label>
+        <input id="inpResY" type="number" min="16" max="7680" step="1" value="720" />
+      </span>
+
+      <span class="ctrl">
+        <label for="colBg">BG</label>
+        <input id="colBg" type="color" value="#0f1115" />
+        <label for="colCell">Cell</label>
+        <input id="colCell" type="color" value="#1c2029" />
+        <label for="colPrimary">Text</label>
+        <input id="colPrimary" type="color" value="#ffffff" />
+        <label for="colDesc">Desc</label>
+        <input id="colDesc" type="color" value="#a0aab8" />
+        <label for="colAccent">Border</label>
+        <input id="colAccent" type="color" value="#ff4d4d" />
+      </span>
+
+      <span class="ctrl">
+        <input id="chkRandBorder" type="checkbox" />
+        <label for="chkRandBorder">Random Border</label>
+      </span>
+
+      <span class="ctrl">
+        <label for="inpBright">Dim <strong id="valBright" class="val-readout">30%</strong></label>
+        <input id="inpBright" type="range" min="0" max="100" step="5" value="30" />
+      </span>
+
+      <span class="ctrl">
+        <label for="inpFadeSpeed">Fade <strong id="valFadeSpeed" class="val-readout">0.30s</strong></label>
+        <input id="inpFadeSpeed" type="range" min="0.05" max="1.5" step="0.05" value="0.3" />
+      </span>
+
+      <span class="ctrl">
+        <label for="inpRandomness">RNG <strong id="valRandomness" class="val-readout">0.65</strong></label>
+        <input id="inpRandomness" type="range" min="0" max="1" step="0.05" value="0.65" />
+      </span>
+
+      <span class="ctrl">
+        <label for="inpStepDelay">Step <strong id="valStepDelay" class="val-readout">0.20s</strong></label>
+        <input id="inpStepDelay" type="range" min="0.05" max="1.0" step="0.05" value="0.2" />
+      </span>
+
+      <span class="ctrl">
+        <label for="inpHold">Hold <strong id="valHold" class="val-readout">2.0s</strong></label>
+        <input id="inpHold" type="range" min="0.5" max="10" step="0.5" value="2.0" />
+      </span>
+
+      <span class="ctrl">
+        <label for="inpFadeOut">Out <strong id="valFadeOut" class="val-readout">0.40s</strong></label>
+        <input id="inpFadeOut" type="range" min="0.05" max="2.0" step="0.05" value="0.4" />
+      </span>
+
+      <span class="ctrl">
+        <label for="inpSeed">Seed</label>
+        <input id="inpSeed" type="number" value="42069" />
+        <button id="btnRollSeed" type="button">🎲</button>
+      </span>
+
+      <span class="ctrl">
+        <label for="inpHeader">Title</label>
+        <input id="inpHeader" type="text" value="CONTENT WARNINGS" />
+        <label for="inpFooter">Note</label>
+        <input id="inpFooter" type="text" value="Viewer discretion advised." />
+      </span>
+
+      <button id="btnSaveJson" type="button">Save</button>
+      <button id="btnLoadJson" type="button">Load</button>
+      <button id="btnResetConfig" type="button">Reset</button>
+      <input id="fileJson" type="file" accept=".json,application/json" hidden />
+    </header>
+
+    <div id="previewStage">
+      <canvas id="cwCanvas"></canvas>
+      <div id="statusText">Autosaving to browser. Tip: click Save to keep a JSON backup before resetting.</div>
+    </div>
+  </div>
+
+  <script type="module">
+    const STORAGE_KEY = "cw_generator_config_v1";
+
+    const ASPECT_RATIOS = [
+      { label: "3:1", w: 3, h: 1 },
+      { label: "21:9", w: 21, h: 9 },
+      { label: "2:1", w: 2, h: 1 },
+      { label: "16:9", w: 16, h: 9 },
+      { label: "3:2", w: 3, h: 2 },
+      { label: "4:3", w: 4, h: 3 },
+      { label: "1:1", w: 1, h: 1 },
+      { label: "3:4", w: 3, h: 4 },
+      { label: "2:3", w: 2, h: 3 },
+      { label: "9:16", w: 9, h: 16 },
+      { label: "1:2", w: 1, h: 2 },
+      { label: "9:21", w: 9, h: 21 },
+      { label: "1:3", w: 1, h: 3 }
+    ];
+
+    const selAspect = document.getElementById("selAspect");
+    ASPECT_RATIOS.forEach((r, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = r.label;
+      selAspect.appendChild(opt);
+    });
+
+    const rawData = JSON.parse(document.getElementById("cw-data").textContent);
+
+    function createDefaultState() {
+      return {
+        categories: structuredClone(rawData),
+        aspectIndex: 3,
+        resX: 1280,
+        resY: 720,
+        holdDuration: 2.0,
+        fadeOutDuration: 0.4,
+        headerTitle: "CONTENT WARNINGS",
+        footerNote: "Viewer discretion advised.",
+        bgColor: "#0f1115",
+        cellColor: "#1c2029",
+        primaryColor: "#ffffff",
+        descColor: "#a0aab8",
+        accentColor: "#ff4d4d",
+        randomBorderColor: false,
+        inactiveBrightness: 30,
+        fadeSpeed: 0.3,
+        randomness: 0.65,
+        stepDelay: 0.2,
+        seed: 42069
+      };
+    }
+
+    const state = createDefaultState();
+
+    function saveConfigToBrowser() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn("Could not autosave config to localStorage:", err);
+      }
+    }
+
+    function loadConfigFromBrowser() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+        const parsed = JSON.parse(saved);
+        Object.assign(state, createDefaultState(), parsed);
+      } catch (err) {
+        console.warn("Could not load saved config from localStorage:", err);
+      }
+    }
+
+    let cellHitboxes = [];
+    let isPlaying = false;
+    let isExporting = false;
+    let animStartTime = 0;
+    let rngOrderMap = new Map();
+    let borderColorMap = new Map();
+    const imageCache = new Map();
+
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createSeededRng(seedVal) {
+      let a = typeof seedVal === "number" ? (seedVal >>> 0) : hashString(String(seedVal));
+      if (a === 0) a = 1;
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function recomputeSeededValues() {
+      rngOrderMap.clear();
+      borderColorMap.clear();
+
+      const allItems = [];
+      for (const catKey of Object.keys(state.categories)) {
+        for (const item of state.categories[catKey]) {
+          allItems.push(item);
+        }
+      }
+
+      allItems.forEach((item) => {
+        const rng = createSeededRng(`${state.seed}:${item.id}`);
+        const hue = Math.floor(rng() * 360);
+        borderColorMap.set(item.id, `hsl(${hue}, 85%, 60%)`);
+      });
+
+      const activeItems = allItems.filter((i) => i.active);
+      const orderRng = createSeededRng(state.seed);
+      const shuffled = [...activeItems];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(orderRng() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      shuffled.forEach((item, idx) => {
+        rngOrderMap.set(item.id, idx);
+      });
+    }
+
+    function normalizeSvgDataUri(src) {
+      if (!src.startsWith("data:image/svg+xml")) return src;
+      const commaIdx = src.indexOf(",");
+      if (commaIdx === -1) return src;
+      const header = src.slice(0, commaIdx + 1);
+      let body = src.slice(commaIdx + 1);
+      if (!/<svg\b[^>]*\bwidth=/.test(body)) {
+        body = body.replace(/<svg\b/, '<svg width="200" height="200"');
+      }
+      return header + body;
+    }
+
+    function getImage(src) {
+      if (!src) return null;
+      const resolvedSrc = normalizeSvgDataUri(src);
+      if (imageCache.has(resolvedSrc)) return imageCache.get(resolvedSrc);
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = resolvedSrc;
+      img.onload = () => renderFrame(null);
+      imageCache.set(resolvedSrc, img);
+      return img;
+    }
+
+    function drawSquareImage(context, img, cx, cy, squareSize) {
+      const left = Math.round(cx - squareSize / 2);
+      const top = Math.round(cy - squareSize / 2);
+      const size = Math.round(squareSize);
+
+      context.save();
+      context.beginPath();
+      context.rect(left, top, size, size);
+      context.clip();
+
+      if (!img || !img.complete || img.naturalWidth === 0 || img.naturalHeight === 0) {
+        context.fillStyle = "#444";
+        context.fillRect(left, top, size, size);
+        context.restore();
+        return;
+      }
+
+      const nw = img.naturalWidth;
+      const nh = img.naturalHeight;
+      const scale = Math.max(size / nw, size / nh);
+      const drawW = Math.round(nw * scale);
+      const drawH = Math.round(nh * scale);
+      const drawX = Math.round(left + (size - drawW) / 2);
+      const drawY = Math.round(top + (size - drawH) / 2);
+
+      context.drawImage(img, 0, 0, nw, nh, drawX, drawY, drawW, drawH);
+      context.restore();
+    }
+
+    function getFadeInEndTime() {
+      const activeCount = Object.values(state.categories)
+        .flat()
+        .filter((i) => i.active).length;
+      if (activeCount === 0) return 0.25;
+      const leadIn = 0.25;
+      const maxStartTime = (activeCount - 1) * state.stepDelay * state.randomness;
+      return leadIn + maxStartTime + state.fadeSpeed;
+    }
+
+    function getTotalAnimationDuration() {
+      return getFadeInEndTime() + state.holdDuration + state.fadeOutDuration;
+    }
+
+    const canvas = document.getElementById("cwCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function updateCanvasDimensions() {
+      canvas.width = Math.max(16, Math.round(state.resX));
+      canvas.height = Math.max(16, Math.round(state.resY));
+    }
+
+    function wrapText(context, text, x, y, maxWidth, lineHeight, maxLines = 2) {
+      const words = text.split(" ");
+      let line = "";
+      let lineCount = 0;
+
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (context.measureText(testLine).width > maxWidth && n > 0) {
+          context.fillText(line.trim(), x, y + lineCount * lineHeight);
+          line = words[n] + " ";
+          lineCount++;
+          if (lineCount >= maxLines) return;
+        } else {
+          line = testLine;
+        }
+      }
+      if (lineCount < maxLines) {
+        context.fillText(line.trim(), x, y + lineCount * lineHeight);
+      }
+    }
+
+    function roundRect(context, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      context.beginPath();
+      context.moveTo(x + radius, y);
+      context.arcTo(x + w, y, x + w, y + h, radius);
+      context.arcTo(x + w, y + h, x, y + h, radius);
+      context.arcTo(x, y + h, x, y, radius);
+      context.arcTo(x, y, x + w, y, radius);
+      context.closePath();
+    }
+
+    function renderFrame(elapsedSec = null) {
+      updateCanvasDimensions();
+      const W = canvas.width;
+      const H = canvas.height;
+      const isWide = W >= H;
+
+      ctx.fillStyle = state.bgColor;
+      ctx.fillRect(0, 0, W, H);
+
+      const pad = Math.round(Math.min(W, H) * 0.045);
+      const headerHeight = state.headerTitle.trim() ? Math.round(Math.min(W, H) * 0.08) : 0;
+      const footerHeight = state.footerNote.trim() ? Math.round(Math.min(W, H) * 0.045) : 0;
+
+      let masterOpacity = 1;
+      if (elapsedSec !== null && state.fadeOutDuration > 0) {
+        const fadeOutStart = getFadeInEndTime() + state.holdDuration;
+        if (elapsedSec > fadeOutStart) {
+          const outProgress = Math.max(0, Math.min(1, (elapsedSec - fadeOutStart) / Math.max(0.01, state.fadeOutDuration)));
+          masterOpacity = 1 - outProgress;
+        }
+      }
+
+      ctx.save();
+      ctx.globalAlpha = masterOpacity;
+
+      if (headerHeight > 0) {
+        ctx.fillStyle = state.primaryColor;
+        ctx.font = `700 ${Math.round(headerHeight * 0.6)}px system-ui, -apple-system, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(state.headerTitle, W / 2, pad + headerHeight * 0.45);
+      }
+
+      if (footerHeight > 0) {
+        ctx.fillStyle = state.descColor;
+        ctx.font = `400 ${Math.round(footerHeight * 0.55)}px system-ui, -apple-system, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(state.footerNote, W / 2, H - pad - footerHeight * 0.4);
+      }
+
+      const areaX = pad;
+      const areaY = pad + headerHeight + (headerHeight > 0 ? pad * 0.3 : 0);
+      const areaW = W - pad * 2;
+      const areaH = H - areaY - pad - footerHeight - (footerHeight > 0 ? pad * 0.3 : 0);
+
+      const categoryKeys = Object.keys(state.categories);
+      const catCount = categoryKeys.length;
+      if (catCount === 0) {
+        ctx.restore();
+        return;
+      }
+
+      const catGap = Math.round(Math.min(areaW, areaH) * 0.03);
+      const newHitboxes = [];
+
+      categoryKeys.forEach((catKey, catIdx) => {
+        const items = state.categories[catKey] || [];
+        let catX, catY, catW, catH;
+
+        if (isWide) {
+          catW = areaW;
+          catH = (areaH - catGap * (catCount - 1)) / catCount;
+          catX = areaX;
+          catY = areaY + catIdx * (catH + catGap);
+        } else {
+          catW = (areaW - catGap * (catCount - 1)) / catCount;
+          catH = areaH;
+          catX = areaX + catIdx * (catW + catGap);
+          catY = areaY;
+        }
+
+        const labelSize = Math.max(14, Math.round(Math.min(catW, catH) * (isWide ? 0.13 : 0.065)));
+        ctx.fillStyle = state.descColor;
+        ctx.font = `700 ${labelSize}px system-ui, -apple-system, sans-serif`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(catKey.toUpperCase(), catX, catY);
+
+        const labelOffset = labelSize + Math.round(labelSize * 0.45);
+        const cellsX = catX;
+        const cellsY = catY + labelOffset;
+        const cellsW = catW;
+        const cellsH = Math.max(20, catH - labelOffset);
+        const itemCount = items.length;
+        if (itemCount === 0) return;
+
+        const cellGap = Math.round(Math.min(cellsW, cellsH) * 0.04);
+
+        items.forEach((item, itemIdx) => {
+          let cellX, cellY, cellW, cellH;
+
+          if (isWide) {
+            cellW = (cellsW - cellGap * (itemCount - 1)) / itemCount;
+            cellH = cellsH;
+            cellX = cellsX + itemIdx * (cellW + cellGap);
+            cellY = cellsY;
+          } else {
+            cellW = cellsW;
+            cellH = (cellsH - cellGap * (itemCount - 1)) / itemCount;
+            cellX = cellsX;
+            cellY = cellsY + itemIdx * (cellH + cellGap);
+          }
+
+          if (elapsedSec === null) {
+            newHitboxes.push({ x: cellX, y: cellY, w: cellW, h: cellH, catKey, itemIdx });
+          }
+
+          let activation = 0;
+          if (elapsedSec === null) {
+            activation = item.active ? 1 : 0;
+          } else if (item.active) {
+            const leadIn = 0.25;
+            const rngIndex = rngOrderMap.get(item.id) ?? 0;
+            const startTime = leadIn + rngIndex * state.stepDelay * state.randomness;
+            const rawProgress = (elapsedSec - startTime) / Math.max(0.01, state.fadeSpeed);
+            const clamped = Math.max(0, Math.min(1, rawProgress));
+            activation = 1 - Math.pow(1 - clamped, 3);
+          }
+
+          const minB = state.inactiveBrightness / 100;
+          const currentBrightness = minB + (1 - minB) * activation;
+
+          ctx.save();
+          const grayscalePct = Math.round((1 - activation) * 100);
+          const brightnessPct = Math.round(currentBrightness * 100);
+          ctx.filter = `grayscale(${grayscalePct}%) brightness(${brightnessPct}%)`;
+
+          roundRect(ctx, cellX, cellY, cellW, cellH, Math.min(cellW, cellH) * 0.08);
+          ctx.fillStyle = state.cellColor;
+          ctx.fill();
+
+          const activeBorder = state.randomBorderColor
+            ? (borderColorMap.get(item.id) || state.accentColor)
+            : state.accentColor;
+
+          ctx.lineWidth = Math.max(2, Math.round(Math.min(W, H) * 0.003));
+          ctx.strokeStyle = activation > 0.05 ? activeBorder : "#ffffff18";
+          ctx.stroke();
+
+          const innerPad = Math.round(Math.min(cellW, cellH) * 0.08);
+          const horizontalInner = cellW > cellH * 1.35;
+
+          const squareSize = horizontalInner
+            ? Math.max(16, Math.round(cellH - innerPad * 0.5))
+            : Math.max(16, Math.round(Math.min(cellW - innerPad * 0.5, cellH * 0.62)));
+
+          let iconCenterX, iconCenterY, textX, textY, textMaxW;
+
+          if (horizontalInner) {
+            iconCenterX = cellX + innerPad + squareSize / 2;
+            iconCenterY = cellY + cellH / 2;
+            textX = cellX + innerPad * 1.6 + squareSize;
+            textY = cellY + innerPad;
+            textMaxW = cellW - (textX - cellX) - innerPad;
+          } else {
+            iconCenterX = cellX + cellW / 2;
+            iconCenterY = cellY + innerPad + squareSize / 2;
+            textX = cellX + cellW / 2;
+            textY = cellY + innerPad * 1.4 + squareSize;
+            textMaxW = cellW - innerPad * 2;
+          }
+
+          drawSquareImage(ctx, getImage(item.icon), iconCenterX, iconCenterY, squareSize);
+
+          const titleFontSize = Math.max(12, Math.round(Math.min(cellW, cellH) * (horizontalInner ? 0.18 : 0.11)));
+          const descFontSize = Math.max(10, Math.round(titleFontSize * 0.72));
+
+          ctx.textAlign = horizontalInner ? "left" : "center";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = state.primaryColor;
+          ctx.font = `700 ${titleFontSize}px system-ui, -apple-system, sans-serif`;
+
+          if (horizontalInner) {
+            const totalTextH = titleFontSize + descFontSize * 2.2;
+            const startTextY = cellY + (cellH - totalTextH) / 2;
+            ctx.fillText(item.title, textX, startTextY, textMaxW);
+
+            ctx.fillStyle = state.descColor;
+            ctx.font = `400 ${descFontSize}px system-ui, -apple-system, sans-serif`;
+            wrapText(ctx, item.desc || "", textX, startTextY + titleFontSize * 1.25, textMaxW, descFontSize * 1.2, 2);
+          } else {
+            ctx.fillText(item.title, textX, textY, textMaxW);
+
+            ctx.fillStyle = state.descColor;
+            ctx.font = `400 ${descFontSize}px system-ui, -apple-system, sans-serif`;
+            wrapText(ctx, item.desc || "", textX, textY + titleFontSize * 1.25, textMaxW, descFontSize * 1.2, 2);
+          }
+
+          ctx.restore();
+        });
+      });
+
+      ctx.restore();
+
+      if (elapsedSec === null) {
+        cellHitboxes = newHitboxes;
+      }
+    }
+
+    const statusText = document.getElementById("statusText");
+
+    canvas.addEventListener("click", (e) => {
+      if (isPlaying || isExporting) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const clickY = (e.clientY - rect.top) * scaleY;
+
+      for (const box of cellHitboxes) {
+        if (
+          clickX >= box.x &&
+          clickX <= box.x + box.w &&
+          clickY >= box.y &&
+          clickY <= box.y + box.h
+        ) {
+          const target = state.categories[box.catKey][box.itemIdx];
+          target.active = !target.active;
+          recomputeSeededValues();
+          saveConfigToBrowser();
+          renderFrame(null);
+          statusText.textContent = "Autosaved to browser. Tip: click Save to keep a JSON backup before resetting.";
+          break;
+        }
+      }
+    });
+
+    function playPreviewAnimation() {
+      if (isExporting) return;
+      recomputeSeededValues();
+      isPlaying = true;
+      animStartTime = performance.now();
+      const totalDuration = getTotalAnimationDuration();
+      statusText.textContent = `Playing preview (${totalDuration.toFixed(2)}s)...`;
+
+      function step(now) {
+        if (!isPlaying) return;
+        const elapsed = (now - animStartTime) / 1000;
+        if (elapsed >= totalDuration) {
+          isPlaying = false;
+          renderFrame(null);
+          statusText.textContent = "Autosaved to browser. Tip: click Save to keep a JSON backup before resetting.";
+          return;
+        }
+        renderFrame(elapsed);
+        requestAnimationFrame(step);
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    async function exportVideo() {
+      if (isExporting) return;
+      isPlaying = false;
+      isExporting = true;
+      recomputeSeededValues();
+
+      const fps = 60;
+      const totalDuration = getTotalAnimationDuration();
+      const totalFrames = Math.ceil(totalDuration * fps);
+
+      const mimeCandidates = [
+        "video/mp4;codecs=avc1.42E01E",
+        "video/mp4",
+        "video/webm;codecs=vp9",
+        "video/webm"
+      ];
+      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+      const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+
+      const stream = canvas.captureStream(fps);
+      const recorder = new MediaRecorder(stream, {
+        mimeType: mimeType || undefined,
+        videoBitsPerSecond: 12_000_000
+      });
+
+      const chunks = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType || "video/mp4" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `content-warnings-${state.resX}x${state.resY}.${ext}`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        isExporting = false;
+        renderFrame(null);
+        statusText.textContent = `Exported ${a.download} (${canvas.width}x${canvas.height}).`;
+      };
+
+      recorder.start();
+      const startTime = performance.now();
+
+      for (let frame = 0; frame <= totalFrames; frame++) {
+        const targetElapsed = frame / fps;
+        renderFrame(targetElapsed);
+        statusText.textContent = `Rendering video: ${Math.min(100, Math.round((frame / totalFrames) * 100))}%`;
+        const now = performance.now();
+        const waitMs = Math.max(0, startTime + targetElapsed * 1000 - now);
+        await new Promise((r) => setTimeout(r, waitMs));
+      }
+
+      recorder.stop();
+    }
+
+    function syncResolutionInputs() {
+      document.getElementById("inpResX").value = state.resX;
+      document.getElementById("inpResY").value = state.resY;
+    }
+
+    function syncAspectControls(newIndex) {
+      const clamped = Math.max(0, Math.min(ASPECT_RATIOS.length - 1, Number(newIndex) || 0));
+      state.aspectIndex = clamped;
+      document.getElementById("inpAspect").value = String(clamped);
+      selAspect.value = String(clamped);
+      const ratio = ASPECT_RATIOS[clamped];
+      const baseX = Math.max(16, Number(state.resX) || 1280);
+      state.resX = baseX;
+      state.resY = Math.max(16, Math.round((baseX * ratio.h) / ratio.w));
+      syncResolutionInputs();
+    }
+
+    function syncUiFromState() {
+      document.getElementById("inpAspect").value = String(state.aspectIndex);
+      selAspect.value = String(state.aspectIndex);
+      syncResolutionInputs();
+      document.getElementById("valHold").textContent = `${state.holdDuration.toFixed(1)}s`;
+      document.getElementById("inpHold").value = state.holdDuration;
+      document.getElementById("valFadeOut").textContent = `${state.fadeOutDuration.toFixed(2)}s`;
+      document.getElementById("inpFadeOut").value = state.fadeOutDuration;
+      document.getElementById("inpHeader").value = state.headerTitle;
+      document.getElementById("inpFooter").value = state.footerNote;
+      document.getElementById("colBg").value = state.bgColor;
+      document.getElementById("colCell").value = state.cellColor;
+      document.getElementById("colPrimary").value = state.primaryColor;
+      document.getElementById("colDesc").value = state.descColor;
+      document.getElementById("colAccent").value = state.accentColor;
+      document.getElementById("chkRandBorder").checked = Boolean(state.randomBorderColor);
+      document.getElementById("inpBright").value = state.inactiveBrightness;
+      document.getElementById("valBright").textContent = `${state.inactiveBrightness}%`;
+      document.getElementById("inpFadeSpeed").value = state.fadeSpeed;
+      document.getElementById("valFadeSpeed").textContent = `${state.fadeSpeed.toFixed(2)}s`;
+      document.getElementById("inpRandomness").value = state.randomness;
+      document.getElementById("valRandomness").textContent = state.randomness.toFixed(2);
+      document.getElementById("inpStepDelay").value = state.stepDelay;
+      document.getElementById("valStepDelay").textContent = `${state.stepDelay.toFixed(2)}s`;
+      document.getElementById("inpSeed").value = state.seed;
+    }
+
+    function bindInput(id, eventName, handler) {
+      document.getElementById(id).addEventListener(eventName, (e) => {
+        isPlaying = false;
+        handler(e);
+        saveConfigToBrowser();
+        renderFrame(null);
+      });
+    }
+
+    bindInput("inpAspect", "input", (e) => syncAspectControls(e.target.value));
+    bindInput("selAspect", "change", (e) => syncAspectControls(e.target.value));
+
+    bindInput("inpResX", "input", (e) => {
+      const ratio = ASPECT_RATIOS[state.aspectIndex];
+      const nextX = Math.max(16, Number(e.target.value) || 16);
+      state.resX = nextX;
+      state.resY = Math.max(16, Math.round((nextX * ratio.h) / ratio.w));
+      document.getElementById("inpResY").value = state.resY;
+    });
+
+    bindInput("inpResY", "input", (e) => {
+      const ratio = ASPECT_RATIOS[state.aspectIndex];
+      const nextY = Math.max(16, Number(e.target.value) || 16);
+      state.resY = nextY;
+      state.resX = Math.max(16, Math.round((nextY * ratio.w) / ratio.h));
+      document.getElementById("inpResX").value = state.resX;
+    });
+
+    bindInput("inpHold", "input", (e) => {
+      state.holdDuration = Number(e.target.value);
+      document.getElementById("valHold").textContent = `${state.holdDuration.toFixed(1)}s`;
+    });
+
+    bindInput("inpFadeOut", "input", (e) => {
+      state.fadeOutDuration = Number(e.target.value);
+      document.getElementById("valFadeOut").textContent = `${state.fadeOutDuration.toFixed(2)}s`;
+    });
+
+    bindInput("inpHeader", "input", (e) => (state.headerTitle = e.target.value));
+    bindInput("inpFooter", "input", (e) => (state.footerNote = e.target.value));
+    bindInput("colBg", "input", (e) => (state.bgColor = e.target.value));
+    bindInput("colCell", "input", (e) => (state.cellColor = e.target.value));
+    bindInput("colPrimary", "input", (e) => (state.primaryColor = e.target.value));
+    bindInput("colDesc", "input", (e) => (state.descColor = e.target.value));
+    bindInput("colAccent", "input", (e) => (state.accentColor = e.target.value));
+
+    bindInput("chkRandBorder", "change", (e) => {
+      state.randomBorderColor = e.target.checked;
+      recomputeSeededValues();
+    });
+
+    bindInput("inpBright", "input", (e) => {
+      state.inactiveBrightness = Number(e.target.value);
+      document.getElementById("valBright").textContent = `${state.inactiveBrightness}%`;
+    });
+
+    bindInput("inpFadeSpeed", "input", (e) => {
+      state.fadeSpeed = Number(e.target.value);
+      document.getElementById("valFadeSpeed").textContent = `${state.fadeSpeed.toFixed(2)}s`;
+    });
+
+    bindInput("inpRandomness", "input", (e) => {
+      state.randomness = Number(e.target.value);
+      document.getElementById("valRandomness").textContent = state.randomness.toFixed(2);
+    });
+
+    bindInput("inpStepDelay", "input", (e) => {
+      state.stepDelay = Number(e.target.value);
+      document.getElementById("valStepDelay").textContent = `${state.stepDelay.toFixed(2)}s`;
+    });
+
+    bindInput("inpSeed", "input", (e) => {
+      state.seed = Number(e.target.value) || 0;
+      recomputeSeededValues();
+    });
+
+    document.getElementById("btnRollSeed").addEventListener("click", () => {
+      state.seed = Math.floor(Math.random() * 999999);
+      document.getElementById("inpSeed").value = state.seed;
+      recomputeSeededValues();
+      saveConfigToBrowser();
+      playPreviewAnimation();
+    });
+
+    document.getElementById("btnPlay").addEventListener("click", playPreviewAnimation);
+    document.getElementById("btnExport").addEventListener("click", exportVideo);
+
+    document.getElementById("btnSaveJson").addEventListener("click", () => {
+      const jsonStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `cw-preset-${state.seed}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      statusText.textContent = `Saved JSON backup (${a.download}).`;
+    });
+
+    const fileJsonInput = document.getElementById("fileJson");
+    document.getElementById("btnLoadJson").addEventListener("click", () => fileJsonInput.click());
+
+    fileJsonInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const loaded = JSON.parse(ev.target.result);
+          Object.assign(state, createDefaultState(), loaded);
+          syncUiFromState();
+          recomputeSeededValues();
+          saveConfigToBrowser();
+          renderFrame(null);
+          statusText.textContent = `Loaded preset "${file.name}" and autosaved to browser.`;
+        } catch (err) {
+          statusText.textContent = "Error: Invalid JSON file.";
+        }
+      };
+      reader.readAsText(file);
+      fileJsonInput.value = "";
+    });
+
+    document.getElementById("btnResetConfig").addEventListener("click", () => {
+      const confirmed = window.confirm(
+        "Delete saved browser configuration and reset to defaults? Tip: export a JSON backup first with Save if you want to keep your current settings."
+      );
+      if (!confirmed) return;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        console.warn("Failed to clear localStorage:", err);
+      }
+      window.location.reload();
+    });
+
+    loadConfigFromBrowser();
+    syncUiFromState();
+    recomputeSeededValues();
+    renderFrame(null);
+  </script>
+</body>
+</html>
